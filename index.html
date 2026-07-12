@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Atlas muscular humano interactivo por categorías" />
+  <title>Atlas muscular 3D</title>
+
+  <link rel="stylesheet" href="style.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+
+<body>
+  <main class="app">
+    <header class="header">
+      <div>
+        <p class="eyebrow">ANATOMÍA HUMANA</p>
+        <h1>Atlas muscular interactivo</h1>
+        <p class="subtitle">
+          Selecciona una región del cuerpo y después el músculo que deseas estudiar.
+        </p>
+      </div>
+
+      <div class="header-actions">
+        <button id="resetCamera" class="secondary-button" type="button">
+          Restablecer vista
+        </button>
+
+        <label class="switch">
+          <input id="autoRotate" type="checkbox" />
+          <span class="slider"></span>
+          <span>Rotación automática</span>
+        </label>
+      </div>
+    </header>
+
+    <section class="layout">
+      <aside class="navigation-panel">
+        <div class="panel-heading">
+          <p class="section-label">REGIONES DEL CUERPO</p>
+          <h2>Selecciona una categoría</h2>
+        </div>
+
+        <nav id="categoryButtons" class="category-buttons" aria-label="Regiones musculares">
+          <button class="category-button active" data-category="cabeza" type="button">
+            <span class="category-icon">◉</span>
+            <span>
+              <strong>Cabeza y cuello</strong>
+              <small>Músculos faciales y cervicales</small>
+            </span>
+          </button>
+
+          <button class="category-button" data-category="tronco" type="button">
+            <span class="category-icon">◆</span>
+            <span>
+              <strong>Tronco</strong>
+              <small>Tórax, abdomen y espalda</small>
+            </span>
+          </button>
+
+          <button class="category-button" data-category="extremidades" type="button">
+            <span class="category-icon">✦</span>
+            <span>
+              <strong>Extremidades</strong>
+              <small>Brazos y piernas</small>
+            </span>
+          </button>
+        </nav>
+
+        <div class="muscle-section">
+          <div class="muscle-title-row">
+            <p class="section-label">MÚSCULOS</p>
+            <span id="muscleCount" class="count-badge">0</span>
+          </div>
+
+          <div id="muscleButtons" class="muscle-buttons"></div>
+        </div>
+      </aside>
+
+      <section class="viewer-card">
+        <canvas id="threeCanvas"></canvas>
+
+        <div id="loader" class="loader">
+          <div class="spinner"></div>
+          <p>Cargando modelo 3D...</p>
+        </div>
+
+        <div class="viewer-help">
+          <span>Arrastrar: girar</span>
+          <span>Rueda: zoom</span>
+        </div>
+      </section>
+
+      <aside class="information-panel">
+        <div class="information-heading">
+          <p class="section-label">FICHA ANATÓMICA</p>
+          <span id="regionTag" class="region-tag">Cabeza y cuello</span>
+        </div>
+
+        <article id="muscleInfo" class="muscle-info">
+          <div class="muscle-illustration">
+            <span id="muscleInitial">M</span>
+          </div>
+
+          <h2 id="muscleName">Masetero</h2>
+          <p id="muscleDescription" class="description"></p>
+
+          <dl class="details">
+            <div>
+              <dt>Ubicación</dt>
+              <dd id="muscleLocation"></dd>
+            </div>
+            <div>
+              <dt>Función principal</dt>
+              <dd id="muscleFunction"></dd>
+            </div>
+            <div>
+              <dt>Movimiento</dt>
+              <dd id="muscleMovement"></dd>
+            </div>
+          </dl>
+
+          <div class="study-note">
+            <strong>Dato de estudio</strong>
+            <p id="muscleFact"></p>
+          </div>
+        </article>
+      </aside>
+    </section>
+  
+    <section class="theory-section">
+      <div class="theory-heading">
+        <div>
+          <p class="eyebrow">BIOLOGÍA Y BIOQUÍMICA</p>
+          <h2>Conceptos fundamentales</h2>
+          <p>Explora conceptos esenciales relacionados con la célula, las biomoléculas, el metabolismo y la estructura atómica.</p>
+        </div>
+      </div>
+
+      <div id="theoryButtons" class="theory-buttons"></div>
+
+      <article class="theory-card">
+        <div class="theory-icon" id="theoryIcon">C</div>
+        <div class="theory-content">
+          <span class="theory-label">CONCEPTO SELECCIONADO</span>
+          <h3 id="theoryTitle">La célula</h3>
+          <p id="theoryDescription"></p>
+          <div class="theory-key">
+            <strong>Idea clave</strong>
+            <p id="theoryKey"></p>
+          </div>
+
+          <div id="interactiveModule" class="interactive-module hidden">
+            <div id="krebsModule" class="module-panel hidden">
+              <div class="module-header">
+                <div>
+                  <span class="module-kicker">RECORRIDO INTERACTIVO</span>
+                  <h4>Ciclo de Krebs paso a paso</h4>
+                </div>
+                <span id="krebsStepCounter" class="step-counter">1 / 8</span>
+              </div>
+
+              <div class="krebs-layout">
+                <div id="krebsCycle" class="krebs-cycle"></div>
+
+                <div class="krebs-detail">
+                  <span id="krebsMolecule" class="molecule-badge">Citrato</span>
+                  <h5 id="krebsStepTitle">Formación de citrato</h5>
+                  <p id="krebsStepDescription"></p>
+
+                  <div class="energy-output">
+                    <strong>Producto energético</strong>
+                    <span id="krebsEnergy">—</span>
+                  </div>
+
+                  <div class="module-controls">
+                    <button id="krebsPrev" type="button">Anterior</button>
+                    <button id="krebsNext" type="button">Siguiente</button>
+                    <button id="krebsPlay" class="primary-module-button" type="button">Reproducir ciclo</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="electronModule" class="module-panel hidden">
+              <div class="module-header">
+                <div>
+                  <span class="module-kicker">MODELO ATÓMICO</span>
+                  <h4>Distribución electrónica interactiva</h4>
+                </div>
+              </div>
+
+              <div class="element-selector" id="elementSelector"></div>
+
+              <div class="electron-layout">
+                <div class="atom-stage">
+                  <div id="atomModel" class="atom-model"></div>
+                </div>
+
+                <div class="electron-info">
+                  <div class="element-title-row">
+                    <div>
+                      <span id="elementSymbol" class="element-symbol">C</span>
+                      <div>
+                        <h5 id="elementName">Carbono</h5>
+                        <p id="atomicNumber">Número atómico: 6</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="electron-data-card">
+                    <strong>Configuración electrónica</strong>
+                    <p id="electronConfiguration">1s² 2s² 2p²</p>
+                  </div>
+
+                  <div class="electron-data-card">
+                    <strong>Distribución por capas</strong>
+                    <div id="shellDistribution" class="shell-distribution"></div>
+                  </div>
+
+                  <div class="electron-data-card">
+                    <strong>Electrones de valencia</strong>
+                    <p id="valenceElectrons">4</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </article>
+    </section>
+
+  </main>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
